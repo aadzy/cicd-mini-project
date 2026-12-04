@@ -1,0 +1,20 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint manifests
+        run: pip install yamllint && yamllint -d relaxed k8s
+      - name: Build image
+        run: docker build -t cicd-webapp:${{ github.run_number }} --build-arg BUILD_NUMBER=${{ github.run_number }} app
+      - name: Smoke test
+        run: |
+          docker run -d --rm -p 8082:80 --name t cicd-webapp:${{ github.run_number }}
+          sleep 3
+          curl -sf http://localhost:8082 | grep "Build #${{ github.run_number }}"
