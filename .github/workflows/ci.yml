@@ -15,6 +15,6 @@ jobs:
         run: docker build -t cicd-webapp:${{ github.run_number }} --build-arg BUILD_NUMBER=${{ github.run_number }} app
       - name: Smoke test
         run: |
-          docker run -d --rm -p 8082:80 --name t cicd-webapp:${{ github.run_number }}
+          docker run -d --rm -p 8082:80 --name smoke-test-container cicd-webapp:${{ github.run_number }}
           sleep 3
           curl -sf http://localhost:8082 | grep "Build #${{ github.run_number }}"
